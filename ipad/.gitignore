@@ -1,0 +1,15 @@
+/Local.xcconfig
+/Build/
+/build/
+/DerivedData/
+**/xcuserdata/
+**/project.xcworkspace/
+*.xcuserstate
+*.mobileprovision
+*.p12
+*.cer
+*.ipa
+*.xcarchive/
+GoogleService-Info.plist
+client_secret*.json
+.DS_Store

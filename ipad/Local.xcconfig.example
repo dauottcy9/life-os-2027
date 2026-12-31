@@ -1,0 +1,13 @@
+// Copie ce fichier sous le nom Local.xcconfig. Utilise ton propre identifiant.
+PRODUCT_BUNDLE_IDENTIFIER = org.example.LifeOS2027
+
+// Facultatif si tu as choisi ton équipe directement dans Xcode.
+// DEVELOPMENT_TEAM = TON_IDENTIFIANT_EQUIPE
+
+// Gmail est facultatif. Décommente les trois lignes et remplace le préfixe
+// par la partie de ton ID client iOS précédant « .apps.googleusercontent.com ».
+// LIFEOS_GOOGLE_PREFIX = ton-prefixe
+// LIFEOS_GOOGLE_CLIENT_ID = $(LIFEOS_GOOGLE_PREFIX).apps.googleusercontent.com
+// LIFEOS_GOOGLE_CALLBACK = com.googleusercontent.apps.$(LIFEOS_GOOGLE_PREFIX)
+
+// N’ajoute ici aucune clé OpenAI, aucun jeton ni secret client Google.

@@ -1,0 +1,7 @@
+// Réglages communs aux configurations Debug et Release.
+// Les deux valeurs Google restent inactives sans un client iOS valide.
+PRODUCT_BUNDLE_IDENTIFIER = org.example.LifeOS2027
+LIFEOS_GOOGLE_CLIENT_ID =
+LIFEOS_GOOGLE_CALLBACK = $(PRODUCT_BUNDLE_IDENTIFIER).gmail-disabled
+
+#include? "Local.xcconfig"

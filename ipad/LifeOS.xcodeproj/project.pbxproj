@@ -1,0 +1,284 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A30000000000000000000001 /* LifeOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* LifeOS.swift */; };
+		A30000000000000000000018 /* NovaDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* NovaDictation.swift */; };
+		A30000000000000000000017 /* NovaPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* NovaPlayback.swift */; };
+		A30000000000000000000016 /* NovaVocal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* NovaVocal.swift */; };
+		A30000000000000000000015 /* NovaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* NovaService.swift */; };
+		A30000000000000000000014 /* NovaVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* NovaVault.swift */; };
+		A30000000000000000000013 /* NovaNews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* NovaNews.swift */; };
+		A30000000000000000000012 /* NovaMailBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* NovaMailBridge.swift */; };
+		A30000000000000000000011 /* NouraGmail.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* NouraGmail.swift */; };
+		A30000000000000000000010 /* NouraVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* NouraVoice.swift */; };
+		A30000000000000000000002 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* index.html */; };
+		A30000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000019 /* LifeOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = LifeOS.xcconfig; sourceTree = "<group>"; };
+		A20000000000000000000001 /* LifeOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifeOS.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* NovaDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaDictation.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* NovaPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaPlayback.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* NovaVocal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaVocal.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* NovaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaService.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* NovaVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaVault.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* NovaNews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaNews.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* NovaMailBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaMailBridge.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* NouraGmail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NouraGmail.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* NouraVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NouraVoice.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "../index.html"; sourceTree = SOURCE_ROOT; };
+		A20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000000000000000000005 /* LifeOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A40000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000019 /* LifeOS.xcconfig */,
+				A10000000000000000000002 /* LifeOS */,
+				A10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000002 /* LifeOS */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* LifeOS.swift */,
+				A20000000000000000000018 /* NovaDictation.swift */,
+				A20000000000000000000017 /* NovaPlayback.swift */,
+				A20000000000000000000016 /* NovaVocal.swift */,
+				A20000000000000000000015 /* NovaService.swift */,
+				A20000000000000000000014 /* NovaVault.swift */,
+				A20000000000000000000013 /* NovaNews.swift */,
+				A20000000000000000000012 /* NovaMailBridge.swift */,
+				A20000000000000000000011 /* NouraGmail.swift */,
+				A20000000000000000000010 /* NouraVoice.swift */,
+				A20000000000000000000002 /* index.html */,
+				A20000000000000000000003 /* Assets.xcassets */,
+				A20000000000000000000004 /* Info.plist */,
+			);
+			path = LifeOS;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000005 /* LifeOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FAB000000000000000000001 /* LifeOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A50000000000000000000002 /* Build configuration list for PBXNativeTarget "LifeOS" */;
+			buildPhases = (
+				A40000000000000000000001 /* Sources */,
+				A40000000000000000000002 /* Frameworks */,
+				A40000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LifeOS;
+			productName = LifeOS;
+			productReference = A20000000000000000000005 /* LifeOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					FAB000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A50000000000000000000001 /* Build configuration list for PBXProject "LifeOS" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fr,
+				en,
+				ar,
+				es,
+				it,
+				Base,
+			);
+			mainGroup = A10000000000000000000001;
+			productRefGroup = A10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FAB000000000000000000001 /* LifeOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A40000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A30000000000000000000002 /* index.html in Resources */,
+				A30000000000000000000003 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A40000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A30000000000000000000001 /* LifeOS.swift in Sources */,
+				A30000000000000000000018 /* NovaDictation.swift in Sources */,
+				A30000000000000000000017 /* NovaPlayback.swift in Sources */,
+				A30000000000000000000016 /* NovaVocal.swift in Sources */,
+				A30000000000000000000015 /* NovaService.swift in Sources */,
+				A30000000000000000000014 /* NovaVault.swift in Sources */,
+				A30000000000000000000013 /* NovaNews.swift in Sources */,
+				A30000000000000000000012 /* NovaMailBridge.swift in Sources */,
+				A30000000000000000000011 /* NouraGmail.swift in Sources */,
+				A30000000000000000000010 /* NouraVoice.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A60000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A60000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A60000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000019 /* LifeOS.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LifeOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4;
+
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		A60000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000019 /* LifeOS.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LifeOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4;
+
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A50000000000000000000001 /* Build configuration list for PBXProject "LifeOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A60000000000000000000001 /* Debug */,
+				A60000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A50000000000000000000002 /* Build configuration list for PBXNativeTarget "LifeOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A60000000000000000000003 /* Debug */,
+				A60000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F00000000000000000000001 /* Project object */;
+}
