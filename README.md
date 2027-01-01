@@ -32,7 +32,7 @@ The [iPad app](ipad/README.md) adds hands-free activation with “Salut Nova” 
 
 ### Your data
 
-Each browser and app saves its own data locally. Before moving the file, clearing browser data or switching devices, use **Settings → Download a backup**. Keep the JSON private. **Load a backup** replaces the data in the current profile.
+Each browser and app saves its own data locally. Before moving the file, clearing browser data or switching devices, use **Settings → Download a backup**. Keep the JSON private. **Load a backup** replaces the data in the current profile only after confirmation and a successful save. You can download the current backup directly from the confirmation dialog. Profile-only backups are accepted; unknown format versions are rejected. If storage fails, export unsaved edits before closing the page and retry when possible.
 
 Optional browser dictation may send audio to the browser’s speech provider. On iPad, wake word detection stays local. When enabled, OpenAI receives your spoken requests after activation, free-form questions with recent context and the text to read aloud, including private excerpts you request.
 
@@ -58,7 +58,7 @@ Sur [iPad](ipad/README.md), dis « Salut Nova » quand Life OS est à l’écran
 
 ### Tes données
 
-Chaque navigateur et chaque application conserve ses données localement. Avant de déplacer le fichier, de vider les données du navigateur ou de changer d’appareil, utilise **Réglages → Télécharger une sauvegarde**. Garde le JSON en lieu sûr. **Restaurer une sauvegarde** remplace les données du profil ouvert.
+Chaque navigateur et chaque application conserve ses données localement. Avant de déplacer le fichier, de vider les données du navigateur ou de changer d’appareil, utilise **Réglages → Télécharger une sauvegarde**. Garde le JSON en lieu sûr. **Restaurer une sauvegarde** remplace les données du profil ouvert uniquement après confirmation et enregistrement réussi. Tu peux télécharger la sauvegarde actuelle dans la fenêtre de confirmation. Les sauvegardes de profil sans activités sont acceptées ; les versions inconnues sont refusées. Si le stockage échoue, exporte tes modifications avant de fermer la page et réessaie lorsque c’est possible.
 
 La dictée facultative du navigateur peut transmettre l’audio à son fournisseur vocal. Sur iPad, la détection du mot d’appel reste locale. Lorsque les fonctions OpenAI sont activées, le service reçoit les demandes vocales après activation, les questions libres avec leur contexte récent et le texte à lire, y compris les extraits privés demandés.
 
