@@ -4964,8 +4964,8 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
   var WP = window.WP = window.WP || {};
   var D = WP.dates;
   var KEY = window.LifeStore+'v1', REV = window.LifeStore+'v1.rev', BAD = window.LifeStore+'v1.damaged', VERSION = 1;
-  var state = null, rev = 0, listeners = [];
-  var status = { saving: true, problem: null, recovered: false };
+  var state = null, storedRaw = null, listeners = [];
+  var status = { saving: true, problem: null, recovered: false, unsaved: false };
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function localDefaults() {
@@ -4984,7 +4984,7 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
     var d = localDefaults();
     return {
       v: VERSION,
-      profile: { name: '', setup: false, unit: d.unit, target: d.unit === 'oz' ? 64 * WP.parse.OZ : 2000, weekStart: d.weekStart, clock: d.clock, reminders: false, sound: false, glass: { oz: 8, ml: 250 }, sizes: { oz: [4, 16, 24], ml: [125, 500, 750] }, lengths: [25, 50, 90], weekView: 'week', weight: d.unit === 'oz' ? 'lb' : 'kg', dist: d.unit === 'oz' ? 'mi' : 'km', cal: null, pro: null, lift: null, chart: 'lift', cards: null, areas: {}, bookGoal: null, readGoal: null, money: null, sleepGoal: null },
+      profile: { name: '', setup: false, unit: d.unit, target: d.unit === 'oz' ? 64 * WP.parse.OZ : 2000, weekStart: d.weekStart, clock: d.clock, reminders: false, sound: false, glass: { oz: 8, ml: 250 }, sizes: { oz: [4, 16, 24], ml: [125, 500, 750] }, lengths: [25, 50, 90], weekView: 'week', weight: d.unit === 'oz' ? 'lb' : 'kg', dist: d.unit === 'oz' ? 'mi' : 'km', cal: null, pro: null, lift: null, chart: 'lift', cards: null, areas: {}, bookGoal: null, readGoal: null, money: null, sleepGoal: null, limit: null, demoDate: null },
       projects: [], items: [], water: {}, food: {}, scale: {}, habits: [], goals: [], focus: { sessions: [], active: null }, journal: {}, workout: WP.train.blank(), supps: [], books: [], streaks: [], people: [], money: { savings: [], bills: [], spent: {} }, sleep: {}
     };
   }
@@ -5085,8 +5085,7 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
   }
 
   function emit(why) { listeners.slice().forEach(function (fn) { try { fn(why || 'change'); } catch (e) { console.error(e); } }); }
-  function readStored() {
-    var raw = localStorage.getItem(KEY);
+  function readStored(raw) {
     if (raw == null) return blank();
     try { var got = JSON.parse(raw); if (!got || typeof got !== 'object' || Array.isArray(got)) throw new Error('not a planner'); return normalize(got); }
     catch (e) {
@@ -5096,44 +5095,66 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
       return blank();
     }
   }
+  function problem(value) {
+    if (status.problem !== value) { status.problem = value; emit('status'); }
+  }
+  function storageProblem(e) {
+    return e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') ? 'full' : 'blocked';
+  }
   function load() {
+    /* Read first: a full disk may still contain a perfectly valid planner. */
+    try {
+      storedRaw = localStorage.getItem(KEY);
+      state = readStored(storedRaw);
+    } catch (e) {
+      status.saving = false; problem('blocked');
+      state = state || blank();
+      return;
+    }
     try {
       localStorage.setItem(KEY + '.test', '1'); localStorage.removeItem(KEY + '.test');
-      state = readStored();
-      rev = +localStorage.getItem(REV) || 0;
-    } catch (e) {
-      status.saving = false; status.problem = 'blocked';
-      state = state || blank();
-    }
+    } catch (e) { problem(storageProblem(e)); }
   }
-  function write() {
+  function write(next) {
     if (!status.saving) return false;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      rev = (+localStorage.getItem(REV) || 0) + 1;
-      localStorage.setItem(REV, String(rev));
-      if (status.problem) { status.problem = null; emit('status'); }
+      /* A different tab may have saved while our own changes were pending.
+         Never replace that copy with a stale in-memory state. */
+      if (localStorage.getItem(KEY) !== storedRaw) { problem('conflict'); return false; }
+      var raw = JSON.stringify(next);
+      localStorage.setItem(KEY, raw);
+      storedRaw = raw;
+      state = next;
+      status.unsaved = false;
+      /* The planner is already safely committed. The old revision marker is
+         only a notification for older tabs, not part of the saved data. */
+      try { localStorage.setItem(REV, String((+localStorage.getItem(REV) || 0) + 1)); } catch (e) { }
+      problem(null);
       return true;
     } catch (e) {
-      status.problem = 'full';
-      emit('status');
+      problem(storageProblem(e));
       return false;
     }
   }
-  /* Pick up what another tab saved before changing anything here. */
+  /* Compare the actual saved text, even if updating the revision marker failed. */
   function sync() {
     if (!status.saving) return false;
     try {
-      var r = +localStorage.getItem(REV) || 0;
-      if (r === rev) return false;
-      state = readStored(); rev = r;
+      var raw = localStorage.getItem(KEY);
+      if (raw === storedRaw) return false;
+      if (status.unsaved) { problem('conflict'); return false; }
+      storedRaw = raw;
+      status.recovered = false;
+      state = readStored(raw);
+      if (status.problem === 'conflict') problem(null);
       return true;
     } catch (e) { return false; }
   }
   function change(fn, opts) {
     sync();
     var out = fn(state);
-    write();
+    status.unsaved = true;
+    write(state);
     if (!opts || !opts.silent) emit('change');
     return out;
   }
@@ -5141,19 +5162,51 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
   function look() { if (sync()) emit('remote'); }
   window.addEventListener('focus', look); if (window.setInterval) window.setInterval(look, 2000);
   window.addEventListener('storage', function (e) {
-    if (e.key === KEY || e.key === REV || e.key === null) { if (e.key === null) { state = blank(); rev = 0; emit('remote'); } else if (sync()) emit('remote'); }
+    if (e.key === KEY || e.key === REV || e.key === null) look();
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (status.unsaved) { e.preventDefault(); e.returnValue = ''; }
   });
 
-  /* a backup, read and repaired. Says why when it cannot be used. */
+  function backupError() {
+    return new Error(L("That file is not a planner backup.","Ce fichier n’est pas une sauvegarde de l’agenda.","هاد الملف ماشي نسخة احتياطية ديال الأجندة.","Este archivo no es una copia de la agenda.","Questo file non è un backup dell’agenda."));
+  }
+  function versionError() {
+    return new Error(L("Unsupported backup version. Use the matching version of Life OS.","Version de sauvegarde incompatible. Utilise la version correspondante de Life OS.","نسخة الاحتياط غير متوافقة. استعمل النسخة المناسبة من Life OS.","Versión de copia incompatible. Usa la versión correspondiente de Life OS.","Versione del backup incompatibile. Usa la versione corrispondente di Life OS."));
+  }
+  function storageError() {
+    return new Error(L("Nothing was replaced. Download your current backup and check storage.","Aucune donnée n’a été remplacée. Télécharge ta sauvegarde actuelle et vérifie le stockage.","ما تبدّل حتى شي معلومة. نزّل النسخة الحالية وتحقق من التخزين.","No se sustituyó ningún dato. Descarga tu copia actual y comprueba el almacenamiento.","Nessun dato è stato sostituito. Scarica il backup attuale e verifica lo spazio."));
+  }
+  function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+  function ownField(value, key) { return Object.prototype.hasOwnProperty.call(value, key); }
+
+  /* Inspect the format and both version markers before normalizing any data. */
   function readBackup(text) {
-    var d, s, w;
+    var d, data, s, w;
     try { d = JSON.parse(text); } catch (e) { throw new Error(L("That file could not be read as a planner backup.","Impossible de lire cette sauvegarde.","ما قدرناش نقراو هاد النسخة الاحتياطية.","No se pudo leer la copia de seguridad.","Impossibile leggere questo backup.")); }
-    if (!d || typeof d !== 'object' || !(d.app === 'life-os' && d.data) && !(d.profile && d.items)) throw new Error(L("That file is not a planner backup.","Ce fichier n’est pas une sauvegarde de l’agenda.","هاد الملف ماشي نسخة احتياطية ديال الأجندة.","Este archivo no es una copia de la agenda.","Questo file non è un backup dell’agenda."));
-    s = normalize(d.data || d); w = s.workout;
-    s._any = ['items', 'goals', 'habits', 'supps', 'books', 'streaks', 'people', 'projects'].some(function (k) { return s[k].length; }) || ['water', 'food', 'scale', 'journal', 'sleep'].some(function (k) { return Object.keys(s[k]).length; }) || s.focus.sessions.length > 0 || w.sessions.length > 0 || w.plans.length > 0 || w.exercises.length > 0 || s.money.savings.length > 0 || s.money.bills.length > 0 || Object.keys(s.money.spent).length > 0;
+    if (!record(d)) throw backupError();
+    if (ownField(d, 'v') && d.v !== VERSION) throw versionError();
+    if (ownField(d, 'app') || ownField(d, 'data')) {
+      if (d.app !== 'life-os' || !record(d.data)) throw backupError();
+      data = d.data;
+    } else data = d; // Legacy backups are plain planner objects.
+    if (ownField(data, 'v') && data.v !== VERSION) throw versionError();
+    if (!record(data.profile) || !Array.isArray(data.items)) throw backupError();
+    var arrays = ['projects', 'items', 'habits', 'goals', 'supps', 'books', 'streaks', 'people'];
+    var maps = ['water', 'food', 'scale', 'journal', 'sleep', 'workout', 'focus', 'money'];
+    if (arrays.some(function (k) { return ownField(data, k) && !Array.isArray(data[k]); }) ||
+        maps.some(function (k) { return ownField(data, k) && !record(data[k]); })) throw backupError();
+    s = normalize(data); w = s.workout;
+    /* A configured profile or an actual exported blank profile is valid even
+       when no task, habit or journal entry has been created yet. */
+    var realProfile = typeof data.profile.name === 'string' && typeof data.profile.setup === 'boolean';
+    var hasData = arrays.some(function (k) { return s[k].length; }) ||
+      ['water', 'food', 'scale', 'journal', 'sleep'].some(function (k) { return Object.keys(s[k]).length; }) ||
+      s.focus.sessions.length > 0 || !!s.focus.active || w.sessions.length > 0 || w.plans.length > 0 ||
+      w.exercises.length > 0 || s.money.savings.length > 0 || s.money.bills.length > 0 || Object.keys(s.money.spent).length > 0;
+    if (!realProfile && !hasData) throw backupError();
     return s;
   }
-  function checkBackup(text) { var s = readBackup(text); if (!s._any) throw new Error(L("That backup has nothing in it, so nothing was changed.","Cette sauvegarde est vide. Rien n’a changé.","هاد النسخة خاوية، ما تبدّل والو.","La copia está vacía. No se cambió nada.","Il backup è vuoto. Nessuna modifica.")); delete s._any; return s; }
 
   load();
   WP.store = {
@@ -5163,16 +5216,32 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
     status: status,
     uid: uid,
     exportText: function () { sync(); return JSON.stringify({ app: 'life-os', v: VERSION, saved: new Date().toISOString(), data: state }, null, 1); },
-    checkBackup: checkBackup,
+    checkBackup: readBackup,
     /* the copy of what could not be read, or null */
     damaged: function () { try { return localStorage.getItem(BAD); } catch (e) { return null; } },
-    /* own: putting back what was here a moment ago, which may well be empty */
+    /* A restore is a single commit. No data or screen state is replaced on failure. */
     importText: function (text, own) {
-      var got = own ? readBackup(text) : checkBackup(text); delete got._any;
-      state = got; state.profile.setup = true;
-      write(); emit('change');
+      var got = readBackup(text);
+      // Preserve the original setup flag when undoing; a manual restore opens the planner.
+      if (!own) got.profile.setup = true;
+      sync();
+      if (!write(got)) throw storageError();
+      status.recovered = false;
+      emit('change');
     },
-    erase: function () { state = blank(); try { localStorage.removeItem(BAD); } catch (e) { } write(); emit('change'); },
+    retry: function () {
+      if (!status.unsaved) return true;
+      if (!write(state)) return false;
+      emit('change');
+      return true;
+    },
+    erase: function () {
+      sync();
+      if (!write(blank())) throw storageError();
+      try { localStorage.removeItem(BAD); } catch (e) { }
+      status.recovered = false;
+      emit('change');
+    },
     normalize: normalize
   };
 })();
@@ -6528,9 +6597,12 @@ html[data-nova-live=yes] #rail .nv-rail,html[data-nova-live=yes] .ask .nv-open{c
   }
   function showNotice() {
     var st = S.status, n = $('notice'), msg = '';
-    if (st.problem === 'blocked') msg = L("This browser is blocking saved data, so the planner forgets everything when this tab closes.","Ce navigateur bloque l’enregistrement. À la fermeture de cet onglet, tes données seront perdues.","هاد المتصفّح حابس التخزين. إلا سدّيتي هاد الصفحة غادي يضيع كلشي.","Este navegador bloquea el almacenamiento. Los datos se perderán al cerrar la pestaña.","Il browser blocca il salvataggio. I dati andranno persi alla chiusura della scheda.");
+    if (st.problem === 'blocked') msg = L("Storage is unavailable. Unsaved changes may be lost when this tab closes. Download a backup in Settings.","Stockage indisponible. Les modifications non enregistrées risquent d’être perdues à la fermeture. Télécharge une sauvegarde dans les réglages.","التخزين ما خدامش. التغييرات اللي ما تسجلوش تقدر تضيع إلا سدّيتي الصفحة. نزّل نسخة من الإعدادات.","El almacenamiento no está disponible. Los cambios no guardados podrían perderse al cerrar la pestaña. Descarga una copia en Ajustes.","Spazio non disponibile. Le modifiche non salvate potrebbero andare perse alla chiusura. Scarica un backup dalle impostazioni.");
     else if (st.problem === 'full') msg = L("Storage is full, so your latest changes are not saved. Download a backup in Settings.","Espace de stockage plein. Tes dernières modifications ne sont pas enregistrées. Télécharge une sauvegarde dans les réglages.","التخزين عامر. التغييرات اللخرين ما تسجّلوش. نزّل نسخة احتياطية من الإعدادات.","No hay espacio. Los últimos cambios no se han guardado. Descarga una copia en Ajustes.","Spazio esaurito. Le ultime modifiche non sono state salvate. Scarica un backup dalle impostazioni.");
+    else if (st.problem === 'conflict') msg = L("Another tab saved a different planner. Your unsaved changes are still here. Download a backup before reloading.","Un autre onglet a enregistré des données différentes. Tes modifications restent ici. Télécharge une sauvegarde avant de recharger.","صفحة أخرى سجلت معلومات مختلفة. التغييرات باقية هنا. نزّل نسخة قبل ما تعاود تحلّ.","Otra pestaña guardó otros datos. Tus cambios siguen aquí. Descarga una copia antes de recargar.","Un’altra scheda ha salvato dati diversi. Le modifiche sono ancora qui. Scarica un backup prima di ricaricare.");
     n.hidden = !msg; n.replaceChildren(msg);
+    if (st.unsaved && st.problem) n.append(h('button.btn.small', { type: 'button', text: L('Download a backup','Télécharger une sauvegarde','نزّل نسخة احتياطية','Descargar copia','Scarica un backup'), onclick: function () { download('life-os-' + today() + '-unsaved.json', S.exportText(), 'application/json'); } }));
+    if (st.unsaved && st.saving && st.problem !== 'conflict') n.append(h('button.btn.small', { type: 'button', text: L('Retry saving','Réessayer l’enregistrement','عاود جرّب تسجّل','Reintentar guardar','Riprova a salvare'), onclick: function () { S.retry(); } }));
   }
 
   /* Single keys only switch menus when nobody is typing: not in a box, and not in the moment after. */
@@ -9660,15 +9732,18 @@ window.BODY={"front":{"chest":"M272.91 422.84c-18.95-17.19-22-57-12.64-78.79 5.5
       if (confirmErase) data = h('div.confirm', { key: 'erase', role: 'alertdialog', 'aria-label': L('Erase everything','Tout effacer','مسح كلشي','Borrar todo','Cancella tutto') }, h('p', { text: L('Erase your plan, goals, habits, streaks, workouts, food, water, supplements, books, people, focus time and journal?','Effacer ton planning, tes objectifs, habitudes, séries, séances, repas, données d’hydratation, compléments, livres, contacts, temps de concentration et journal ?','واش بغيتي تمسح البرنامج والأهداف والعادات والاستمرار والتمارين والماكلة والما والمكمّلات والكتوب ومعلومات قرابك ووقت التركيز واليوميات؟','¿Borrar la agenda, los objetivos, hábitos, rachas, entrenamientos, comidas, agua, suplementos, libros, contactos, tiempo de concentración y diario?','Vuoi cancellare agenda, obiettivi, abitudini, serie, allenamenti, pasti, acqua, integratori, libri, contatti, tempo di concentrazione e diario?') }),
         h('div.row-actions', null, h('button.btn.danger-solid', { type: 'button', text: L('Erase for good','Effacer définitivement','مسح نهائيا','Borrar para siempre','Cancella definitivamente'), 'data-fk': 's-erase2', onclick: function () {
           var before = S.exportText();
-          confirmErase = false; A.forget(); S.erase(); A.$('app').hidden = true; WP.welcome();
-          A.toast(L('Everything erased','Toutes les données ont été effacées','تمسح كلشي','Todo borrado','Tutti i dati cancellati'), function () { S.importText(before, true); A.begin(); });
+          confirmErase = false;
+          try {
+            S.erase(); A.forget(); A.$('app').hidden = true; WP.welcome();
+            A.toast(L('Everything erased','Toutes les données ont été effacées','تمسح كلشي','Todo borrado','Tutti i dati cancellati'), function () { try { S.importText(before, true); A.begin(); } catch (err) { A.toast(err.message); } });
+          } catch (err) { A.toast(err.message); A.render(); }
         } }),
           h('button.btn', { type: 'button', text: L('Keep my data','Garder mes données','خلّي المعلومات ديالي','Conservar mis datos','Conserva i miei dati'), 'data-fk': 's-keep', onclick: function () { confirmErase = false; A.render(); } })));
       else if (pendingBackup) data = h('div.confirm', { key: 'load', role: 'alertdialog', 'aria-label': L('Load backup','Restaurer une sauvegarde','رجّع النسخة الاحتياطية','Restaurar copia','Ripristina copia') }, h('p', { text: L('Replace everything here with the backup \u201c','Remplacer toutes tes données actuelles par la sauvegarde « ','واش تبدّل كلشي بالنسخة الاحتياطية «','¿Reemplazar todos tus datos con la copia «','Vuoi sostituire tutti i dati con la copia «') + pendingBackup.name + L('\u201d?',' » ?','»؟','»?','»?') }),
         h('div.row-actions', null, h('button.btn.solid', { type: 'button', text: L('Replace with backup','Remplacer les données','بدّل المعلومات','Reemplazar datos','Sostituisci i dati'), 'data-fk': 's-load2', onclick: function () {
           var b = pendingBackup, before = S.exportText(); pendingBackup = null;
-          try { S.importText(b.text); A.toast(L('Backup loaded','Sauvegarde restaurée','ترجعات النسخة الاحتياطية','Copia restaurada','Copia ripristinata'), function () { S.importText(before, true); }); } catch (err) { A.toast(err.message); A.render(); }
-        } }), h('button.btn', { type: 'button', text: L('Cancel','Annuler','تراجع','Cancelar','Annulla'), 'data-fk': 's-load-no', onclick: function () { pendingBackup = null; A.render(); } })));
+          try { S.importText(b.text); A.toast(L('Backup loaded','Sauvegarde restaurée','ترجعات النسخة الاحتياطية','Copia restaurada','Copia ripristinata'), function () { try { S.importText(before, true); } catch (err) { A.toast(err.message); } }); } catch (err) { A.toast(err.message); A.render(); }
+        } }), h('button.btn', { type: 'button', text: L('Download current backup','Télécharger la sauvegarde actuelle','نزّل النسخة الحالية','Descargar copia actual','Scarica il backup attuale'), 'data-fk': 's-load-save', onclick: function () { A.download('life-os-' + A.today() + '-before-restore.json', S.exportText(), 'application/json'); } }), h('button.btn', { type: 'button', text: L('Cancel','Annuler','تراجع','Cancelar','Annulla'), 'data-fk': 's-load-no', onclick: function () { pendingBackup = null; A.render(); } })));
       else data = h('div.data-actions', { key: 'actions' },
         h('button.btn', { type: 'button', text: L('Download a backup','Télécharger une sauvegarde','نزّل نسخة احتياطية','Descargar copia de seguridad','Scarica un backup'), 'data-fk': 's-save', onclick: function () { A.download('life-os-' + A.today() + '.json', S.exportText(), 'application/json'); A.toast(L('Backup downloaded','Sauvegarde téléchargée','تنزلات النسخة الاحتياطية','Copia descargada','Backup scaricato')); } }),
         h('button.btn', { type: 'button', text: L('Load a backup','Restaurer une sauvegarde','رجّع نسخة احتياطية','Restaurar una copia','Ripristina un backup'), 'data-fk': 's-load', onclick: function () { A.pickFile('.json,application/json', function (text, fname) {
